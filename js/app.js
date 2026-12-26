@@ -5,11 +5,17 @@ import { parseLibrary, packLibrary, safeCover } from './merge.js';
 import { toCsv, STATUS } from './csv.js';
 import { startCamera, readFile } from './scanner.js';
 import { parseShopText } from './shoptext.js';
+import { CLIENT_ID, GOOGLE_BOOKS_KEY } from './config.js';
 import * as drive from './drive.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELDS = ['isbn', 'title', 'authors', 'translator', 'publisher', 'published', 'price', 'pages', 'status', 'notes'];
 let books = [], filter = '', editing = null, cover = '', cam = null, seq = 0;
+
+// The owner's setup fields appear only when the app runs on the owner's computer.
+const DEV = ['localhost', '127.0.0.1'].includes(location.hostname);
+const clientId = async () => (DEV && await getSetting('clientId')) || CLIENT_ID;
+const booksKey = async () => await getSetting('googleKey') || GOOGLE_BOOKS_KEY;
 
 const live = () => books.filter((b) => !b.deleted);
 let toastT;
@@ -66,7 +72,7 @@ async function fetchInto() {
   const mine = seq;
   note('กำลังค้นข้อมูลหนังสือ…'); $('refetch').disabled = true;
   $('shops').hidden = true;
-  const key = await getSetting('googleKey'), r = await lookup(isbn, key);
+  const key = await booksKey(), r = await lookup(isbn, key);
   if (mine !== seq || !$('formDlg').open) return; // another book is open now
   $('refetch').disabled = false;
   // Never overwrite what the user has typed; only a romanized Thai value gives way.
@@ -78,7 +84,8 @@ async function fetchInto() {
     note('เจอข้อมูลแล้ว ตรวจดูก่อนบันทึก' + (missing.length ? ` · ยังว่าง: ${missing.join(', ')}` : ''), 'good');
   }
   else if (r.status === 'notfound') note('ไม่มีข้อมูลเล่มนี้ กรอกชื่อเองแล้วถ่ายรูปปกได้เลย');
-  else if (navigator.onLine && !key && r.failed.join() === 'Google Books') note('Open Library กับ Kinokuniya ไม่มีเล่มนี้ ส่วน Google Books ยังค้นไม่ได้เพราะยังไม่ได้ใส่ API key ในหน้าตั้งค่า');
+  else if (DEV && navigator.onLine && !key && r.failed.join() === 'Google Books') note('Open Library กับ Kinokuniya ไม่มีเล่มนี้ ส่วน Google Books ยังค้นไม่ได้เพราะยังไม่ได้ใส่ API key ในหน้าตั้งค่า');
+  else if (navigator.onLine && r.failed.join() === 'Google Books') note('ไม่มีข้อมูลเล่มนี้ กรอกชื่อเองแล้วถ่ายรูปปกได้เลย');
   else note(navigator.onLine ? `ค้นไม่ครบ (${r.failed.join(', ')} ใช้ไม่ได้ตอนนี้) กรอกเอง หรือบันทึกไว้แล้วค่อยกดค้นใหม่` : 'ไม่มีอินเทอร์เน็ต บันทึกไว้ก่อน แล้วค่อยกลับมากดค้นข้อมูล', 'bad');
   if (r.status !== 'found' && navigator.onLine) {
     for (const a of document.querySelectorAll('[data-shop]')) a.href = a.dataset.shop + isbn;
@@ -192,8 +199,10 @@ async function doSync(quiet) {
 async function openSettings() {
   $('clientId').value = await getSetting('clientId') || '';
   $('googleKey').value = await getSetting('googleKey') || '';
+  const id = await clientId();
+  $('driveBox').hidden = !DEV && !id; $('driveSetup').hidden = $('devBox').hidden = !DEV;
   await showSync(); $('setDlg').showModal();
-  if ($('clientId').value) drive.loadGoogle().catch(() => {});
+  if (id) drive.loadGoogle().catch(() => {});
 }
 
 /* ---- events ---- */
@@ -243,7 +252,7 @@ $('settings').onclick = openSettings;
 $('clientId').onchange = async () => { await setSetting('clientId', $('clientId').value.trim()); drive.forget(); if ($('clientId').value.trim()) drive.loadGoogle().catch(() => {}); };
 $('googleKey').onchange = () => setSetting('googleKey', $('googleKey').value.trim());
 $('sync').onclick = async () => {
-  const id = $('clientId').value.trim();
+  const id = $('clientId').value.trim() || CLIENT_ID;
   if (!id) { $('driveSetup').open = true; $('clientId').focus(); return toast('ใส่ Google Client ID ก่อน'); }
   try {
     if (!drive.hasToken()) {

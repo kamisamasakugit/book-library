@@ -30,7 +30,7 @@
 <div class="dock"><button id="scan" class="primary" type="button">สแกนหนังสือ</button></div>
 
 <dialog id="scanDlg" aria-label="สแกนบาร์โค้ด">
-  <div class="bar"><h2>สแกนบาร์โค้ด</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <div class="bar"><h2 tabindex="-1" autofocus>สแกนบาร์โค้ด</h2><button type="button" class="ghost" data-close>ปิด</button></div>
   <div class="view"><video id="video" playsinline muted></video><i></i><button id="torch" type="button" hidden>ไฟฉาย</button></div>
   <p id="scanMsg" role="status"></p>
   <form id="typeForm" class="row"><input id="typed" inputmode="text" autocomplete="off" placeholder="หรือพิมพ์เลข ISBN" aria-label="เลข ISBN"><button>ค้น</button></form>
@@ -39,7 +39,7 @@
 
 <dialog id="formDlg" aria-labelledby="formTitle">
   <form id="form" novalidate>
-    <div class="bar"><h2 id="formTitle"></h2><button type="button" class="ghost" data-close>ปิด</button></div>
+    <div class="bar"><h2 tabindex="-1" autofocus id="formTitle"></h2><button type="button" class="ghost" data-close>ปิด</button></div>
     <p id="note" role="status" hidden></p>
     <div id="shops" hidden><p class="hint">ค้นเล่มนี้ต่อที่ (เปิดแท็บใหม่)</p><div class="row two"><a class="btn" data-shop="https://www.google.com/search?q=" target="_blank" rel="noopener noreferrer">Google</a><a class="btn" data-shop="https://www.naiin.com/search-result?title=" target="_blank" rel="noopener noreferrer">นายอินทร์</a></div></div>
     <details id="pasteBox"><summary>วางข้อความจากหน้าร้าน</summary>
@@ -66,14 +66,14 @@
 </dialog>
 
 <dialog id="setDlg" aria-label="ตั้งค่า">
-  <div class="bar"><h2>ตั้งค่า</h2><button type="button" class="ghost" data-close>ปิด</button></div>
-  <section><h3>Google Drive</h3><p id="syncState"></p><button id="sync" class="primary" type="button">ซิงก์กับ Google Drive</button>
-    <details id="driveSetup"><summary>ตั้งค่าการเชื่อมต่อ</summary><label>Google Client ID<input id="clientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label></details></section>
-  <section><h3>ไฟล์สำรอง</h3><div class="row two"><button id="exJson" type="button">บันทึกไฟล์สำรอง</button><label class="btn">นำเข้าไฟล์สำรอง<input id="imJson" type="file" accept=".json,application/json"></label></div><button id="exCsv" type="button">ส่งออกเป็นตาราง (CSV เปิดใน Excel)</button></section>
-  <section><h3>แหล่งข้อมูลหนังสือ</h3><label>Google Books API key<input id="googleKey" type="password" autocomplete="off"></label><p class="hint">เก็บในเครื่องนี้เท่านั้น ไม่รวมในไฟล์สำรอง ถ้าไม่ใส่ แอปยังค้นจาก Open Library ได้</p></section>
+  <div class="bar"><h2 tabindex="-1" autofocus>ตั้งค่า</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <section id="driveBox" hidden><h3>Google Drive</h3><p id="syncState"></p><button id="sync" class="primary" type="button">ซิงก์กับ Google Drive</button>
+    <details id="driveSetup" hidden><summary>ตั้งค่าการเชื่อมต่อ</summary><label>Google Client ID<input id="clientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label></details></section>
+  <section><h3>ไฟล์สำรอง</h3><p class="hint">หนังสือเก็บอยู่ในเครื่องนี้ บันทึกไฟล์สำรองไว้เผื่อเปลี่ยนเครื่องหรือเผลอลบแอป</p><div class="row two"><button id="exJson" type="button">บันทึกไฟล์สำรอง</button><label class="btn">นำเข้าไฟล์สำรอง<input id="imJson" type="file" accept=".json,application/json"></label></div><button id="exCsv" type="button">ส่งออกเป็นตาราง (CSV เปิดใน Excel)</button></section>
+  <section id="devBox" hidden><h3>แหล่งข้อมูลหนังสือ (เฉพาะคนทำแอป)</h3><label>Google Books API key<input id="googleKey" type="password" autocomplete="off"></label><p class="hint">เก็บในเครื่องนี้เท่านั้น ไม่รวมในไฟล์สำรอง ถ้าไม่ใส่ แอปยังค้นจาก Open Library ได้</p></section>
 </dialog>
 <dialog id="installDlg" class="sheet" aria-label="ติดตั้งแอป">
-  <div class="bar"><h2>ติดตั้งแอป</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <div class="bar"><h2 tabindex="-1" autofocus>ติดตั้งแอป</h2><button type="button" class="ghost" data-close>ปิด</button></div>
   <ol id="installSteps"></ol>
   <p id="installNote" class="note" hidden>บน iPhone และ iPad แอปที่ติดตั้งแล้วเก็บข้อมูลแยกจาก Safari ถ้าเพิ่มหนังสือไว้ใน Safari แล้ว ให้กดบันทึกไฟล์สำรองในหน้าตั้งค่าก่อน แล้วไปนำเข้าในแอป</p>
 </dialog>
