@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><h1>คลังหนังสือ</h1><p id="count"></p></div><button id="settings" class="ghost" type="button">ตั้งค่า</button></header>
+<header><div><h1>คลังหนังสือ</h1><p id="count"></p></div><div class="head"><button id="install" type="button">ติดตั้งแอป</button><button id="settings" class="ghost" type="button">ตั้งค่า</button></div></header>
 <main>
   <div id="tools" hidden>
     <input id="search" type="search" placeholder="ค้นชื่อ ผู้เขียน ผู้แปล หรือ ISBN" aria-label="ค้นหาในคลัง">
@@ -72,8 +72,14 @@
   <section><h3>ไฟล์สำรอง</h3><div class="row two"><button id="exJson" type="button">บันทึกไฟล์สำรอง</button><label class="btn">นำเข้าไฟล์สำรอง<input id="imJson" type="file" accept=".json,application/json"></label></div><button id="exCsv" type="button">ส่งออกเป็นตาราง (CSV เปิดใน Excel)</button></section>
   <section><h3>แหล่งข้อมูลหนังสือ</h3><label>Google Books API key<input id="googleKey" type="password" autocomplete="off"></label><p class="hint">เก็บในเครื่องนี้เท่านั้น ไม่รวมในไฟล์สำรอง ถ้าไม่ใส่ แอปยังค้นจาก Open Library ได้</p></section>
 </dialog>
+<dialog id="installDlg" class="sheet" aria-label="ติดตั้งแอป">
+  <div class="bar"><h2>ติดตั้งแอป</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <ol id="installSteps"></ol>
+  <p id="installNote" class="note" hidden>บน iPhone และ iPad แอปที่ติดตั้งแล้วเก็บข้อมูลแยกจาก Safari ถ้าเพิ่มหนังสือไว้ใน Safari แล้ว ให้กดบันทึกไฟล์สำรองในหน้าตั้งค่าก่อน แล้วไปนำเข้าในแอป</p>
+</dialog>
 <div id="toast" role="status" hidden></div>
 <script src="vendor/zxing-reader.js"></script>
+<script type="module" src="js/install.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

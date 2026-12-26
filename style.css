@@ -48,3 +48,4 @@ section{gap:10px;padding:16px 0;border-top:1px solid var(--line)}summary{padding
 #tools,#form,section,.top>div,.three>*{grid-template-columns:minmax(0,1fr)}.chips,.top>*,.three>*{min-width:0}
 a.btn{text-decoration:none}#shops{display:grid;gap:6px}
 #pasteBox{border:1px solid var(--line);border-radius:8px;padding:0 12px}#pasteBox[open]{padding-bottom:12px}#pasteBox button{width:100%;margin:8px 0}
+.head{display:flex;gap:4px}#install{font-size:.9rem}@media(max-width:600px){dialog.sheet{height:auto;margin:auto 0 0;border-radius:14px 14px 0 0}}#installSteps{margin:0 0 12px;padding-left:1.4em;display:grid;gap:10px}

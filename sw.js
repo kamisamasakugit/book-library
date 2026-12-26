@@ -1,7 +1,7 @@
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'v7', APP = 'app-' + VERSION, COVERS = 'covers';
+const VERSION = 'v8', APP = 'app-' + VERSION, COVERS = 'covers';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'icons/icon-192.png', 'icons/icon-512.png',
-  ...['app', 'isbn', 'merge', 'csv', 'shoptext', 'lookup', 'db', 'drive', 'scanner'].map((n) => `js/${n}.js`)];
+  ...['app', 'isbn', 'merge', 'csv', 'shoptext', 'install', 'lookup', 'db', 'drive', 'scanner'].map((n) => `js/${n}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('app-') && k !== APP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
