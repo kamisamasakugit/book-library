@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://kinokuniya.co.th https://openlibrary.org https://covers.openlibrary.org https://*.archive.org https://www.googleapis.com https://accounts.google.com/gsi/; img-src 'self' https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#1d4a3c">
+<title>คลังหนังสือ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>คลังหนังสือ</h1><p id="count"></p></div><button id="settings" class="ghost" type="button">ตั้งค่า</button></header>
+<main>
+  <div id="tools" hidden>
+    <input id="search" type="search" placeholder="ค้นชื่อ ผู้เขียน ผู้แปล หรือ ISBN" aria-label="ค้นหาในคลัง">
+    <div class="row">
+      <div class="chips">
+        <button type="button" data-filter="" aria-pressed="true">ทั้งหมด</button><button type="button" data-filter="unread" aria-pressed="false">ยังไม่อ่าน</button><button type="button" data-filter="reading" aria-pressed="false">กำลังอ่าน</button><button type="button" data-filter="read" aria-pressed="false">อ่านแล้ว</button>
+      </div>
+      <select id="sort" aria-label="เรียงตาม"><option value="new">เพิ่มล่าสุด</option><option value="title">ชื่อ</option></select>
+    </div>
+  </div>
+  <div id="empty" class="empty" hidden><h2>ยังไม่มีหนังสือในคลัง</h2><p>กดสแกน แล้วส่องบาร์โค้ดหลังหนังสือเล่มแรกได้เลย</p></div>
+  <p id="nomatch" class="empty" hidden>ไม่เจอหนังสือที่ตรงกับที่ค้น</p>
+  <ul id="list"></ul>
+</main>
+<div class="dock"><button id="scan" class="primary" type="button">สแกนหนังสือ</button></div>
+
+<dialog id="scanDlg" aria-label="สแกนบาร์โค้ด">
+  <div class="bar"><h2>สแกนบาร์โค้ด</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <div class="view"><video id="video" playsinline muted></video><i></i><button id="torch" type="button" hidden>ไฟฉาย</button></div>
+  <p id="scanMsg" role="status"></p>
+  <form id="typeForm" class="row"><input id="typed" inputmode="text" autocomplete="off" placeholder="หรือพิมพ์เลข ISBN" aria-label="เลข ISBN"><button>ค้น</button></form>
+  <div class="row two"><label class="btn">เลือกรูปบาร์โค้ด<input id="photo" type="file" accept="image/*"></label><button id="manual" type="button">กรอกเองทั้งหมด</button></div>
+</dialog>
+
+<dialog id="formDlg" aria-labelledby="formTitle">
+  <form id="form" novalidate>
+    <div class="bar"><h2 id="formTitle"></h2><button type="button" class="ghost" data-close>ปิด</button></div>
+    <p id="note" role="status" hidden></p>
+    <div id="shops" hidden><p class="hint">ค้นเล่มนี้ต่อที่ (เปิดแท็บใหม่)</p><div class="row two"><a class="btn" data-shop="https://www.google.com/search?q=" target="_blank" rel="noopener noreferrer">Google</a><a class="btn" data-shop="https://www.naiin.com/search-result?title=" target="_blank" rel="noopener noreferrer">นายอินทร์</a></div></div>
+    <details id="pasteBox"><summary>วางข้อความจากหน้าร้าน</summary>
+      <p class="hint">ในหน้าหนังสือของร้าน เลือกข้อความทั้งหมด คัดลอก แล้วกลับมาวางที่นี่</p>
+      <button id="pasteBtn" type="button">วางจากคลิปบอร์ด</button>
+      <textarea id="pasteText" rows="3" placeholder="หรือวางข้อความตรงนี้" aria-label="ข้อความจากหน้าร้าน"></textarea>
+    </details>
+    <div class="top">
+      <div><div id="coverBox"></div><label class="btn small">ถ่าย/เลือกรูปปก<input id="coverFile" type="file" accept="image/*"></label><button id="coverClear" type="button" class="ghost small" hidden>เอารูปออก</button></div>
+      <div>
+        <label>ISBN<input name="isbn" autocomplete="off"></label>
+        <button id="refetch" type="button" class="small">ค้นข้อมูลจาก ISBN</button>
+        <label>สถานะ<select name="status"><option value="unread">ยังไม่อ่าน</option><option value="reading">กำลังอ่าน</option><option value="read">อ่านแล้ว</option></select></label>
+      </div>
+    </div>
+    <label>ชื่อหนังสือ<input name="title" autocomplete="off"></label>
+    <label>ผู้เขียน<input name="authors" autocomplete="off"></label>
+    <label>ผู้แปล<input name="translator" autocomplete="off"></label>
+    <label>สำนักพิมพ์<input name="publisher" autocomplete="off"></label>
+    <div class="three"><label>ราคา (บาท)<input name="price" inputmode="decimal" autocomplete="off"></label><label>ปีที่พิมพ์<input name="published" autocomplete="off"></label><label>จำนวนหน้า<input name="pages" inputmode="numeric" autocomplete="off"></label></div>
+    <label>บันทึก<textarea name="notes" rows="2"></textarea></label>
+    <div class="actions"><button id="save" class="primary">บันทึก</button><button id="saveNext">บันทึกแล้วสแกนต่อ</button><button id="del" type="button" class="danger">ลบ</button></div>
+  </form>
+</dialog>
+
+<dialog id="setDlg" aria-label="ตั้งค่า">
+  <div class="bar"><h2>ตั้งค่า</h2><button type="button" class="ghost" data-close>ปิด</button></div>
+  <section><h3>Google Drive</h3><p id="syncState"></p><button id="sync" class="primary" type="button">ซิงก์กับ Google Drive</button>
+    <details id="driveSetup"><summary>ตั้งค่าการเชื่อมต่อ</summary><label>Google Client ID<input id="clientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label></details></section>
+  <section><h3>ไฟล์สำรอง</h3><div class="row two"><button id="exJson" type="button">บันทึกไฟล์สำรอง</button><label class="btn">นำเข้าไฟล์สำรอง<input id="imJson" type="file" accept=".json,application/json"></label></div><button id="exCsv" type="button">ส่งออกเป็นตาราง (CSV เปิดใน Excel)</button></section>
+  <section><h3>แหล่งข้อมูลหนังสือ</h3><label>Google Books API key<input id="googleKey" type="password" autocomplete="off"></label><p class="hint">เก็บในเครื่องนี้เท่านั้น ไม่รวมในไฟล์สำรอง ถ้าไม่ใส่ แอปยังค้นจาก Open Library ได้</p></section>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/zxing-reader.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
