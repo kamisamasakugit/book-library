@@ -174,9 +174,11 @@ function download(name, text, type) {
 }
 const today = () => new Date().toLocaleDateString('sv-SE');
 
-let syncing = false, again = false, timer;
+let syncing = false, again = false, timer, syncError = '';
 async function showSync() {
   const [at, dirty] = [await getSetting('syncedAt'), await getSetting('dirty')];
+  $('syncState').className = syncError ? 'note bad' : '';
+  if (syncError) { $('syncState').textContent = syncError; return; }
   $('syncState').textContent = !at ? 'ยังไม่เคยซิงก์' : `ซิงก์ล่าสุด ${new Date(at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}` + (dirty ? ' · มีรายการที่ยังไม่ได้ซิงก์' : '');
 }
 async function changed() {
@@ -185,13 +187,17 @@ async function changed() {
 }
 async function doSync(quiet) {
   if (syncing) { again = true; return; }
-  syncing = true; $('sync').disabled = true; $('syncState').textContent = 'กำลังซิงก์…';
+  syncing = true; $('sync').disabled = true; syncError = ''; $('syncState').className = ''; $('syncState').textContent = 'กำลังซิงก์…';
   try {
     await setSetting('dirty', false);
     const n = await drive.sync();
     await setSetting('syncedAt', Date.now()); await reload();
     if (!quiet) toast(n ? `ซิงก์แล้ว รับข้อมูลใหม่ ${n} รายการ` : 'ซิงก์แล้ว');
-  } catch (e) { await setSetting('dirty', true); toast(e.message); }
+  } catch (e) {
+    await setSetting('dirty', true);
+    syncError = e instanceof TypeError ? 'ต่อ Google Drive ไม่ได้ เช็คอินเทอร์เน็ตแล้วลองใหม่' : e.message;
+    if (!$('setDlg').open) toast(syncError);
+  }
   syncing = false; $('sync').disabled = false; await showSync();
   if (again) { again = false; if (drive.hasToken()) doSync(true); }
 }
@@ -259,8 +265,8 @@ $('sync').onclick = async () => {
       if (!window.google?.accounts) await drive.loadGoogle();
       await drive.signIn(id);
     }
-    await doSync(false);
-  } catch (e) { toast(e.message); }
+  } catch (e) { syncError = e.message; return showSync(); }
+  await doSync(false);
 };
 $('exJson').onclick = async () => download(`คลังหนังสือ-${today()}.json`, JSON.stringify(packLibrary(await allBooks())), 'application/json');
 $('exCsv').onclick = () => download(`คลังหนังสือ-${today()}.csv`, toCsv(live()), 'text/csv;charset=utf-8');

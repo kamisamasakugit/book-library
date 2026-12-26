@@ -36,7 +36,12 @@ export function signIn(clientId) {
 async function call(url, opt = {}) {
   const r = await fetch(url, { ...opt, headers: { ...opt.headers, Authorization: 'Bearer ' + token } });
   if (r.status === 401) { forget(); throw new Error('การเชื่อมต่อ Google หมดอายุ กดซิงก์อีกครั้ง'); }
-  if (!r.ok) throw new Error('Google Drive ตอบกลับผิดพลาด (' + r.status + ')');
+  if (!r.ok) {
+    const reason = (await r.json().catch(() => null))?.error?.errors?.[0]?.reason;
+    if (reason === 'storageQuotaExceeded') throw new Error('พื้นที่ Google Drive ของบัญชีนี้เต็ม ลบไฟล์ใน Drive หรือ Gmail ให้มีที่ว่างก่อน แล้วกดซิงก์อีกครั้ง หนังสือในเครื่องยังอยู่ครบ');
+    if (r.status === 429 || /rateLimit/i.test(reason || '')) throw new Error('Google Drive ให้รอสักครู่ ลองกดซิงก์อีกครั้งในอีกไม่กี่นาที');
+    throw new Error(`ซิงก์ไม่สำเร็จ Google Drive ตอบกลับ ${r.status}${reason ? ' (' + reason + ')' : ''}`);
+  }
   return r;
 }
 

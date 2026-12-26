@@ -1,5 +1,5 @@
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'v9', APP = 'app-' + VERSION, COVERS = 'covers';
+const VERSION = 'v11', APP = 'app-' + VERSION, COVERS = 'covers';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['app', 'isbn', 'merge', 'csv', 'shoptext', 'install', 'config', 'lookup', 'db', 'drive', 'scanner'].map((n) => `js/${n}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
